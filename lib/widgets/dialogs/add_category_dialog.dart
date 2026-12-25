@@ -20,16 +20,20 @@ class _AddCategoryDialogState extends State<AddCategoryDialog> {
   bool _isTrending = false;
 
   final List<IconData> _iconOptions = [
+    Icons.celebration_rounded,
+    Icons.auto_awesome_rounded,
     Icons.favorite_rounded,
     Icons.local_fire_department_rounded,
     Icons.water_drop_rounded,
     Icons.lightbulb_rounded,
     Icons.wb_sunny_rounded,
     Icons.emoji_emotions_rounded,
+    Icons.how_to_vote_rounded,
+    Icons.campaign_rounded,
     Icons.music_note_rounded,
     Icons.movie_rounded,
     Icons.fitness_center_rounded,
-    Icons.nature_people_rounded,
+    Icons.nightlife_rounded,
     Icons.star_rounded,
     Icons.flash_on_rounded,
   ];

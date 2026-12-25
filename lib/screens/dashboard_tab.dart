@@ -125,7 +125,7 @@ class DashboardTab extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Your Status App is performing great today. You have ${controller.pendingStatuses.length} pending status approvals.',
+                        'CraftUs live server stats synced. You have ${controller.pendingStatuses.length} pending status approvals.',
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.9),
                           fontSize: 13,
@@ -150,9 +150,9 @@ class DashboardTab extends StatelessWidget {
           ),
           const SizedBox(height: 24),
 
-          // Stat Cards Section (Menu Tile Format)
+          // Stat Cards Section (All 8 Live Metrics)
           const Text(
-            'Performance Metrics & Quick Menu',
+            'Performance Metrics & Quick Controls',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 14),
@@ -173,42 +173,82 @@ class DashboardTab extends StatelessWidget {
                 physics: const NeverScrollableScrollPhysics(),
                 children: [
                   StatCard(
-                    title: 'Total Views',
-                    value: '${(stats.totalViews / 1000).toStringAsFixed(1)}K',
-                    trendText: '+14.2% this week',
+                    title: 'Total Users',
+                    value: '${stats.totalUsers}',
+                    trendText: 'Registered members',
                     isPositive: true,
-                    icon: Icons.remove_red_eye_rounded,
+                    icon: Icons.people_alt_rounded,
+                    color: const Color(0xFF6366F1),
+                    progress: 0.85,
+                    onTap: () => controller.setTabIndex(2), // Users tab
+                  ),
+                  StatCard(
+                    title: 'Verified Users',
+                    value: '${stats.verifiedUsers}',
+                    trendText: 'Verified profiles',
+                    isPositive: true,
+                    icon: Icons.verified_rounded,
                     color: const Color(0xFF3B82F6),
-                    progress: 0.84,
+                    progress: 0.78,
+                    onTap: () => controller.setTabIndex(2),
                   ),
                   StatCard(
-                    title: 'Total Downloads',
-                    value: '${(stats.totalDownloads / 1000).toStringAsFixed(1)}K',
-                    trendText: '+8.6% this week',
+                    title: 'Premium Members',
+                    value: '${stats.premiumUsers}',
+                    trendText: 'Paid paywall active',
                     isPositive: true,
-                    icon: Icons.file_download_rounded,
+                    icon: Icons.workspace_premium_rounded,
+                    color: const Color(0xFFEAB308),
+                    progress: 0.65,
+                    onTap: () => controller.setTabIndex(2),
+                  ),
+                  StatCard(
+                    title: 'Blocked Users',
+                    value: '${stats.blockedUsers}',
+                    trendText: 'Moderated accounts',
+                    isPositive: stats.blockedUsers == 0,
+                    icon: Icons.block_rounded,
+                    color: const Color(0xFFEF4444),
+                    progress: 0.15,
+                    onTap: () => controller.setTabIndex(2),
+                  ),
+                  StatCard(
+                    title: 'Total Login Events',
+                    value: '${stats.totalLogins}',
+                    trendText: 'Authentication events',
+                    isPositive: true,
+                    icon: Icons.login_rounded,
                     color: const Color(0xFF10B981),
-                    progress: 0.72,
+                    progress: 0.92,
+                    onTap: () => controller.setTabIndex(2),
                   ),
                   StatCard(
-                    title: 'Active Statuses',
-                    value: '${stats.totalStatuses}',
-                    trendText: '+12 new added',
+                    title: 'Total Templates',
+                    value: '${stats.totalTemplates}',
+                    trendText: 'Active Media Statuses',
                     isPositive: true,
-                    icon: Icons.grid_view_rounded,
+                    icon: Icons.video_collection_rounded,
                     color: const Color(0xFF8B5CF6),
                     progress: 0.90,
                     onTap: () => controller.setTabIndex(1),
                   ),
                   StatCard(
-                    title: 'Pending Approvals',
-                    value: '${stats.pendingApprovals}',
-                    trendText: stats.pendingApprovals > 0 ? 'Action required' : 'Queue clear',
-                    isPositive: stats.pendingApprovals == 0,
-                    icon: Icons.pending_actions_rounded,
+                    title: 'Total Likes & Favorites',
+                    value: '${stats.totalLikes}',
+                    trendText: 'User engagement',
+                    isPositive: true,
+                    icon: Icons.favorite_rounded,
+                    color: const Color(0xFFEC4899),
+                    progress: 0.88,
+                  ),
+                  StatCard(
+                    title: 'Active Competitions',
+                    value: '${stats.totalCompetitions}',
+                    trendText: 'Video contests',
+                    isPositive: true,
+                    icon: Icons.emoji_events_rounded,
                     color: const Color(0xFFF97316),
-                    progress: 0.25,
-                    onTap: () => controller.setTabIndex(3), // Navigate to Moderation
+                    progress: 0.50,
                   ),
                 ],
               );
@@ -348,15 +388,20 @@ class DashboardTab extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
-                children: [
-                  Icon(Icons.whatshot_rounded, color: Colors.orange),
-                  SizedBox(width: 8),
-                  Text(
-                    'Trending Statuses Now',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                ],
+              const Expanded(
+                child: Row(
+                  children: [
+                    Icon(Icons.whatshot_rounded, color: Colors.orange, size: 20),
+                    SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        'Trending Statuses Now',
+                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               TextButton(
                 onPressed: () {
@@ -514,13 +559,22 @@ class DashboardTab extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              children: [
-                Icon(icon, size: 16, color: color),
-                const SizedBox(width: 8),
-                Text(label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-              ],
+            Expanded(
+              child: Row(
+                children: [
+                  Icon(icon, size: 16, color: color),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
             ),
+            const SizedBox(width: 8),
             Text(
               '$count items (${(percent * 100).toStringAsFixed(0)}%)',
               style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: color),

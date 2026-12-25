@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'controllers/admin_controller.dart';
 import 'theme/app_theme.dart';
-import 'screens/main_layout_screen.dart';
+import 'screens/login_screen.dart';
 
 void main() {
   runApp(const StatusAdminApp());
@@ -23,12 +23,12 @@ class _StatusAdminAppState extends State<StatusAdminApp> {
       listenable: _adminController,
       builder: (context, _) {
         return MaterialApp(
-          title: 'Status Hub Admin Panel',
+          title: 'Caratone Admin Control Panel',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
           themeMode: _adminController.isDarkMode ? ThemeMode.dark : ThemeMode.light,
-          home: MainLayoutScreen(controller: _adminController),
+          home: LoginScreen(controller: _adminController),
         );
       },
     );

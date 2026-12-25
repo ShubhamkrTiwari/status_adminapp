@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/status_models.dart';
+import '../services/api_service.dart';
 
 class AdminController extends ChangeNotifier {
   bool _isDarkMode = true;
@@ -35,6 +36,65 @@ class AdminController extends ChangeNotifier {
   bool _showFeaturedOnly = false;
   bool get showFeaturedOnly => _showFeaturedOnly;
 
+  // Live Server Stats & Templates
+  Map<String, dynamic>? _liveServerStats;
+  Map<String, dynamic>? get liveServerStats => _liveServerStats;
+
+  Future<void> fetchLiveStats() async {
+    if (ApiService.isAuthenticated) {
+      final res = await ApiService.getDashboardStats();
+      if (res['success'] == true && res['data'] != null) {
+        final data = res['data'];
+        _liveServerStats = (data['stats'] is Map) ? data['stats'] : data;
+        notifyListeners();
+      }
+      await fetchLiveTemplates();
+    }
+  }
+
+  Future<void> fetchLiveTemplates() async {
+    if (ApiService.isAuthenticated) {
+      final res = await ApiService.getTemplates();
+      if (res['success'] == true && res['data'] != null) {
+        final List rawList = res['data']['templates'] ?? res['data']['data'] ?? [];
+        final List<StatusItem> loadedItems = [];
+
+        for (var t in rawList) {
+          if (t is Map) {
+            final id = t['_id']?.toString() ?? t['id']?.toString() ?? '';
+            final title = t['title']?.toString() ?? 'Official Status';
+            final category = t['category']?.toString() ?? 'General';
+            final quote = t['quote']?.toString() ?? t['textQuote']?.toString() ?? '';
+            final imageUrl = t['imageUrl']?.toString() ?? t['thumbnailUrl']?.toString() ?? '';
+            final videoUrl = t['videoUrl']?.toString() ?? t['mediaUrl']?.toString() ?? '';
+            final isVideo = videoUrl.isNotEmpty || (t['type']?.toString().toLowerCase() == 'video');
+
+            loadedItems.add(
+              StatusItem(
+                id: id,
+                title: title,
+                category: category,
+                type: isVideo ? StatusType.video : (quote.isNotEmpty ? StatusType.quote : StatusType.image),
+                thumbnailUrl: imageUrl.isNotEmpty
+                    ? (imageUrl.startsWith('http') ? imageUrl : '${ApiService.baseUrl}$imageUrl')
+                    : 'https://images.unsplash.com/photo-1518173946687-a4c8a383392e?q=80&w=400',
+                mediaUrl: videoUrl.isNotEmpty
+                    ? (videoUrl.startsWith('http') ? videoUrl : '${ApiService.baseUrl}$videoUrl')
+                    : imageUrl,
+                textQuote: quote,
+                createdAt: DateTime.tryParse(t['createdAt']?.toString() ?? '') ?? DateTime.now(),
+              ),
+            );
+          }
+        }
+
+        _statuses.clear();
+        _statuses.addAll(loadedItems);
+        notifyListeners();
+      }
+    }
+  }
+
   void setSearchQuery(String query) {
     _searchQuery = query;
     notifyListeners();
@@ -69,14 +129,14 @@ class AdminController extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Categories list
+  // Official System Categories
   final List<StatusCategory> _categories = [
     StatusCategory(
       id: 'cat_1',
       name: 'Love & Romantic',
       icon: Icons.favorite_rounded,
       color: const Color(0xFFEC4899),
-      itemCount: 142,
+      itemCount: 0,
       isTrending: true,
     ),
     StatusCategory(
@@ -84,7 +144,7 @@ class AdminController extends ChangeNotifier {
       name: 'Attitude & Swag',
       icon: Icons.local_fire_department_rounded,
       color: const Color(0xFFF97316),
-      itemCount: 98,
+      itemCount: 0,
       isTrending: true,
     ),
     StatusCategory(
@@ -92,131 +152,51 @@ class AdminController extends ChangeNotifier {
       name: 'Sad & Broken',
       icon: Icons.water_drop_rounded,
       color: const Color(0xFF3B82F6),
-      itemCount: 86,
+      itemCount: 0,
     ),
     StatusCategory(
       id: 'cat_4',
       name: 'Motivation & Quotes',
       icon: Icons.lightbulb_rounded,
       color: const Color(0xFF10B981),
-      itemCount: 110,
+      itemCount: 0,
     ),
     StatusCategory(
       id: 'cat_5',
       name: 'Festive & Religious',
       icon: Icons.wb_sunny_rounded,
       color: const Color(0xFF8B5CF6),
-      itemCount: 65,
+      itemCount: 0,
     ),
     StatusCategory(
       id: 'cat_6',
       name: 'Funny & Memes',
       icon: Icons.emoji_emotions_rounded,
       color: const Color(0xFFEAB308),
-      itemCount: 74,
+      itemCount: 0,
+    ),
+    StatusCategory(
+      id: 'cat_7',
+      name: 'Politics',
+      icon: Icons.how_to_vote_rounded,
+      color: const Color(0xFF3F51B5),
+      itemCount: 0,
+      isTrending: true,
+    ),
+    StatusCategory(
+      id: 'cat_8',
+      name: 'New Year',
+      icon: Icons.celebration_rounded,
+      color: const Color(0xFFD97706),
+      itemCount: 0,
+      isTrending: true,
     ),
   ];
 
   List<StatusCategory> get categories => List.unmodifiable(_categories);
 
-  // Statuses list
-  final List<StatusItem> _statuses = [
-    StatusItem(
-      id: 'st_1',
-      title: 'Romantic Sunset Vibes Video',
-      category: 'Love & Romantic',
-      type: StatusType.video,
-      thumbnailUrl: 'https://images.unsplash.com/photo-1518173946687-a4c8a383392e?q=80&w=400',
-      mediaUrl: 'https://sample-videos.com/video123/mp4/720/big_buck_bunny_720p_1mb.mp4',
-      viewsCount: 12540,
-      downloadsCount: 4230,
-      likesCount: 3120,
-      isTrending: true,
-      isFeatured: true,
-      createdAt: DateTime.now().subtract(const Duration(hours: 3)),
-    ),
-    StatusItem(
-      id: 'st_2',
-      title: 'Never Give Up Attitude Quote',
-      category: 'Motivation & Quotes',
-      type: StatusType.quote,
-      thumbnailUrl: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=400',
-      mediaUrl: '',
-      textQuote: 'Difficult roads often lead to beautiful destinations. Believe in yourself.',
-      viewsCount: 8900,
-      downloadsCount: 2150,
-      likesCount: 1940,
-      isTrending: true,
-      createdAt: DateTime.now().subtract(const Duration(hours: 6)),
-    ),
-    StatusItem(
-      id: 'st_3',
-      title: 'Neon Car Drift Status HD',
-      category: 'Attitude & Swag',
-      type: StatusType.video,
-      thumbnailUrl: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=400',
-      mediaUrl: '',
-      viewsCount: 24500,
-      downloadsCount: 9800,
-      likesCount: 7600,
-      isTrending: true,
-      isFeatured: true,
-      createdAt: DateTime.now().subtract(const Duration(days: 1)),
-    ),
-    StatusItem(
-      id: 'st_4',
-      title: 'Monsoon Rain & Coffee Image',
-      category: 'Sad & Broken',
-      type: StatusType.image,
-      thumbnailUrl: 'https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?q=80&w=400',
-      mediaUrl: 'https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?q=80&w=800',
-      viewsCount: 6400,
-      downloadsCount: 1820,
-      likesCount: 1200,
-      createdAt: DateTime.now().subtract(const Duration(days: 2)),
-    ),
-    StatusItem(
-      id: 'st_5',
-      title: 'Festival Celebration Wishes',
-      category: 'Festive & Religious',
-      type: StatusType.image,
-      thumbnailUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=400',
-      mediaUrl: '',
-      viewsCount: 15300,
-      downloadsCount: 6100,
-      likesCount: 4800,
-      isFeatured: true,
-      createdAt: DateTime.now().subtract(const Duration(days: 2)),
-    ),
-    StatusItem(
-      id: 'st_6',
-      title: 'User Upload - Acoustic Guitar Solo',
-      category: 'Love & Romantic',
-      type: StatusType.video,
-      thumbnailUrl: 'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?q=80&w=400',
-      mediaUrl: '',
-      viewsCount: 450,
-      downloadsCount: 89,
-      likesCount: 64,
-      approvalStatus: ApprovalStatus.pending,
-      uploaderName: 'User_Rohan99',
-      createdAt: DateTime.now().subtract(const Duration(minutes: 45)),
-    ),
-    StatusItem(
-      id: 'st_7',
-      title: 'User Upload - Royal Bullet Ride',
-      category: 'Attitude & Swag',
-      type: StatusType.video,
-      thumbnailUrl: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?q=80&w=400',
-      mediaUrl: '',
-      viewsCount: 120,
-      downloadsCount: 15,
-      likesCount: 22,
-      approvalStatus: ApprovalStatus.pending,
-      uploaderName: 'SwagKing_21',
-      createdAt: DateTime.now().subtract(const Duration(hours: 1)),
-    ),
-  ];
+  // Statuses list (Loaded exclusively from Live REST API)
+  final List<StatusItem> _statuses = [];
 
   List<StatusItem> get statuses => List.unmodifiable(_statuses);
 
@@ -252,34 +232,17 @@ class AdminController extends ChangeNotifier {
     }).toList();
   }
 
-  // Pending Approvals
+  // Pending Approvals (User uploads pending review)
   List<StatusItem> get pendingStatuses {
     return _statuses.where((item) => item.approvalStatus == ApprovalStatus.pending).toList();
   }
 
-  // Reports
-  final List<UserReport> _reports = [
-    UserReport(
-      id: 'rep_1',
-      statusId: 'st_4',
-      statusTitle: 'Monsoon Rain & Coffee Image',
-      reportedBy: 'Rahul_S',
-      reason: 'Low quality resolution image',
-      timestamp: DateTime.now().subtract(const Duration(hours: 4)),
-    ),
-    UserReport(
-      id: 'rep_2',
-      statusId: 'st_3',
-      statusTitle: 'Neon Car Drift Status HD',
-      reportedBy: 'Karan_V',
-      reason: 'Copyright audio track match',
-      timestamp: DateTime.now().subtract(const Duration(days: 1)),
-    ),
-  ];
+  // Reports (User flagged content reports)
+  final List<UserReport> _reports = [];
 
   List<UserReport> get reports => List.unmodifiable(_reports);
 
-  // Stats calculation
+  // Stats calculation dynamically from Live API
   DashboardStats get stats {
     final approved = _statuses.where((s) => s.approvalStatus == ApprovalStatus.approved);
     int views = 0;
@@ -290,19 +253,40 @@ class AdminController extends ChangeNotifier {
       downloads += s.downloadsCount;
     }
 
+    final totalUsersCount = _liveServerStats?['totalUsers'] ?? 0;
+    final verifiedUsersCount = _liveServerStats?['verifiedUsers'] ?? 0;
+    final premiumUsersCount = _liveServerStats?['premiumUsers'] ?? 0;
+    final blockedUsersCount = _liveServerStats?['blockedUsers'] ?? 0;
+    final totalLoginsCount = _liveServerStats?['totalLogins'] ?? 0;
+    final totalTemplatesCount = _liveServerStats?['totalTemplates'] ?? approved.length;
+    final totalLikesCount = _liveServerStats?['totalLikes'] ?? 0;
+    final totalCompetitionsCount = _liveServerStats?['totalCompetitions'] ?? 0;
+
     return DashboardStats(
-      totalStatuses: approved.length,
+      totalStatuses: totalTemplatesCount is int ? totalTemplatesCount : approved.length,
       pendingApprovals: pendingStatuses.length,
-      totalDownloads: downloads > 0 ? downloads : 24390,
-      activeUsers: 14850,
-      totalViews: views > 0 ? views : 68240,
-      storageUsedGb: 14.8,
+      totalDownloads: downloads,
+      activeUsers: totalUsersCount is int ? totalUsersCount : 0,
+      totalViews: views > 0 ? views : totalLikesCount,
+      storageUsedGb: 0.0,
+      totalUsers: totalUsersCount is int ? totalUsersCount : 0,
+      verifiedUsers: verifiedUsersCount is int ? verifiedUsersCount : 0,
+      premiumUsers: premiumUsersCount is int ? premiumUsersCount : 0,
+      blockedUsers: blockedUsersCount is int ? blockedUsersCount : 0,
+      totalLogins: totalLoginsCount is int ? totalLoginsCount : 0,
+      totalTemplates: totalTemplatesCount is int ? totalTemplatesCount : approved.length,
+      totalLikes: totalLikesCount is int ? totalLikesCount : 0,
+      totalCompetitions: totalCompetitionsCount is int ? totalCompetitionsCount : 0,
     );
   }
 
   // CRUD Operations
   void addStatus(StatusItem newItem) {
     _statuses.insert(0, newItem);
+    // Refresh templates from live server if authenticated
+    if (ApiService.isAuthenticated) {
+      fetchLiveTemplates();
+    }
     // Update category item count
     final index = _categories.indexWhere((c) => c.name == newItem.category);
     if (index != -1) {
@@ -322,6 +306,9 @@ class AdminController extends ChangeNotifier {
   void deleteStatus(String id) {
     final item = _statuses.firstWhere((s) => s.id == id, orElse: () => _statuses.first);
     _statuses.removeWhere((s) => s.id == id);
+    if (ApiService.isAuthenticated) {
+      ApiService.deleteTemplate(id);
+    }
     final catIndex = _categories.indexWhere((c) => c.name == item.category);
     if (catIndex != -1 && _categories[catIndex].itemCount > 0) {
       _categories[catIndex].itemCount--;

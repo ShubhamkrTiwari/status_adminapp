@@ -236,20 +236,31 @@ class _StatusManagementTabState extends State<StatusManagementTab> {
                           ? LayoutBuilder(
                               builder: (context, constraints) {
                                 int count = 2;
+                                double childAspectRatio = 0.82;
+
                                 if (constraints.maxWidth > 1100) {
                                   count = 5;
+                                  childAspectRatio = 0.85;
                                 } else if (constraints.maxWidth > 850) {
                                   count = 4;
+                                  childAspectRatio = 0.82;
                                 } else if (constraints.maxWidth > 600) {
                                   count = 3;
+                                  childAspectRatio = 0.80;
+                                } else if (constraints.maxWidth > 400) {
+                                  count = 2;
+                                  childAspectRatio = 0.72;
+                                } else {
+                                  count = 1;
+                                  childAspectRatio = 1.1;
                                 }
 
                                 return GridView.builder(
                                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                                     crossAxisCount: count,
-                                    crossAxisSpacing: 16,
-                                    mainAxisSpacing: 16,
-                                    childAspectRatio: 0.82,
+                                    crossAxisSpacing: 14,
+                                    mainAxisSpacing: 14,
+                                    childAspectRatio: childAspectRatio,
                                   ),
                                   itemCount: filteredList.length,
                                   itemBuilder: (context, i) {

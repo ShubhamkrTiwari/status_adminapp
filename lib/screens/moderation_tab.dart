@@ -41,6 +41,7 @@ class _ModerationTabState extends State<ModerationTab> with SingleTickerProvider
           color: isDark ? const Color(0xFF1E293B) : Colors.white,
           child: TabBar(
             controller: _tabController,
+            isScrollable: MediaQuery.of(context).size.width < 500,
             labelColor: AppTheme.primaryColor,
             unselectedLabelColor: Colors.grey,
             indicatorColor: AppTheme.primaryColor,

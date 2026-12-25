@@ -99,6 +99,14 @@ class DashboardStats {
   final int activeUsers;
   final int totalViews;
   final double storageUsedGb;
+  final int totalUsers;
+  final int verifiedUsers;
+  final int premiumUsers;
+  final int blockedUsers;
+  final int totalLogins;
+  final int totalTemplates;
+  final int totalLikes;
+  final int totalCompetitions;
 
   DashboardStats({
     required this.totalStatuses,
@@ -107,6 +115,14 @@ class DashboardStats {
     required this.activeUsers,
     required this.totalViews,
     required this.storageUsedGb,
+    this.totalUsers = 0,
+    this.verifiedUsers = 0,
+    this.premiumUsers = 0,
+    this.blockedUsers = 0,
+    this.totalLogins = 0,
+    this.totalTemplates = 0,
+    this.totalLikes = 0,
+    this.totalCompetitions = 0,
   });
 }
 

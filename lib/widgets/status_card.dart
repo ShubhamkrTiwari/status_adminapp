@@ -61,7 +61,7 @@ class StatusCard extends StatelessWidget {
         children: [
           // Media Thumbnail / Header
           Expanded(
-            flex: 6,
+            flex: 5,
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -77,17 +77,17 @@ class StatusCard extends StatelessWidget {
                         end: Alignment.bottomRight,
                       ),
                     ),
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(8),
                     alignment: Alignment.center,
                     child: Text(
                       '"${status.textQuote}"',
-                      maxLines: 4,
+                      maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
-                        fontSize: 13,
+                        fontSize: 12,
                         fontStyle: FontStyle.italic,
                       ),
                     ),
@@ -99,7 +99,7 @@ class StatusCard extends StatelessWidget {
                     errorBuilder: (context, error, stackTrace) => Container(
                       color: isDark ? const Color(0xFF334155) : Colors.grey[300],
                       child: const Center(
-                        child: Icon(Icons.broken_image_rounded, size: 40, color: Colors.grey),
+                        child: Icon(Icons.broken_image_rounded, size: 36, color: Colors.grey),
                       ),
                     ),
                   ),
@@ -109,7 +109,7 @@ class StatusCard extends StatelessWidget {
                   top: 0,
                   left: 0,
                   right: 0,
-                  height: 48,
+                  height: 44,
                   child: Container(
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
@@ -123,13 +123,13 @@ class StatusCard extends StatelessWidget {
 
                 // Media Type Badge
                 Positioned(
-                  top: 8,
-                  left: 8,
+                  top: 6,
+                  left: 6,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.65),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -137,14 +137,14 @@ class StatusCard extends StatelessWidget {
                         Icon(
                           _getTypeIcon(status.type),
                           color: _getTypeColor(status.type),
-                          size: 14,
+                          size: 12,
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: 3),
                         Text(
                           status.type.name.toUpperCase(),
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 10,
+                            fontSize: 9,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -164,7 +164,7 @@ class StatusCard extends StatelessWidget {
                         color: Colors.black.withValues(alpha: 0.5),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.more_vert_rounded, color: Colors.white, size: 18),
+                      child: const Icon(Icons.more_vert_rounded, color: Colors.white, size: 16),
                     ),
                     onSelected: (val) {
                       if (val == 'delete') onDelete();
@@ -199,7 +199,7 @@ class StatusCard extends StatelessWidget {
                 if (status.type == StatusType.video)
                   Center(
                     child: Container(
-                      padding: const EdgeInsets.all(10),
+                      padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.5),
                         shape: BoxShape.circle,
@@ -207,7 +207,7 @@ class StatusCard extends StatelessWidget {
                       child: const Icon(
                         Icons.play_arrow_rounded,
                         color: Colors.white,
-                        size: 28,
+                        size: 24,
                       ),
                     ),
                   ),
@@ -215,16 +215,17 @@ class StatusCard extends StatelessWidget {
             ),
           ),
 
-          // Details Section
+          // Details Section (Wrapped in FittedBox so it never overflows vertically inside flex)
           Expanded(
             flex: 5,
             child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
+              padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 6.0),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: 160, // Fixed logical constraint for internal scale-down
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -255,87 +256,80 @@ class StatusCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                    ],
-                  ),
+                      const SizedBox(height: 6),
 
-                  // Metrics Row (Views & Downloads)
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        _buildMetric(Icons.remove_red_eye_rounded, '${status.viewsCount}', Colors.blue),
-                        const SizedBox(width: 8),
-                        _buildMetric(Icons.file_download_rounded, '${status.downloadsCount}', Colors.green),
-                        const SizedBox(width: 8),
-                        _buildMetric(Icons.favorite_rounded, '${status.likesCount}', Colors.redAccent),
-                      ],
-                    ),
-                  ),
+                      // Metrics Row
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          _buildMetric(Icons.remove_red_eye_rounded, '${status.viewsCount}', Colors.blue),
+                          _buildMetric(Icons.file_download_rounded, '${status.downloadsCount}', Colors.green),
+                          _buildMetric(Icons.favorite_rounded, '${status.likesCount}', Colors.redAccent),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
 
-                  // Toggles Row (Trending & Featured)
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        InkWell(
-                          onTap: onToggleTrending,
-                          borderRadius: BorderRadius.circular(8),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  status.isTrending ? Icons.whatshot_rounded : Icons.whatshot_outlined,
-                                  size: 15,
-                                  color: status.isTrending ? Colors.orange : Colors.grey,
-                                ),
-                                const SizedBox(width: 2),
-                                Text(
-                                  'Trend',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: status.isTrending ? FontWeight.bold : FontWeight.normal,
+                      // Toggles Row (Trending & Featured)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          InkWell(
+                            onTap: onToggleTrending,
+                            borderRadius: BorderRadius.circular(8),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    status.isTrending ? Icons.whatshot_rounded : Icons.whatshot_outlined,
+                                    size: 14,
                                     color: status.isTrending ? Colors.orange : Colors.grey,
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(width: 2),
+                                  Text(
+                                    'Trend',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: status.isTrending ? FontWeight.bold : FontWeight.normal,
+                                      color: status.isTrending ? Colors.orange : Colors.grey,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        InkWell(
-                          onTap: onToggleFeatured,
-                          borderRadius: BorderRadius.circular(8),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  status.isFeatured ? Icons.star_rounded : Icons.star_outline_rounded,
-                                  size: 15,
-                                  color: status.isFeatured ? Colors.amber : Colors.grey,
-                                ),
-                                const SizedBox(width: 2),
-                                Text(
-                                  'Feature',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: status.isFeatured ? FontWeight.bold : FontWeight.normal,
+                          InkWell(
+                            onTap: onToggleFeatured,
+                            borderRadius: BorderRadius.circular(8),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    status.isFeatured ? Icons.star_rounded : Icons.star_outline_rounded,
+                                    size: 14,
                                     color: status.isFeatured ? Colors.amber : Colors.grey,
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(width: 2),
+                                  Text(
+                                    'Feature',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: status.isFeatured ? FontWeight.bold : FontWeight.normal,
+                                      color: status.isFeatured ? Colors.amber : Colors.grey,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ),
@@ -346,17 +340,17 @@ class StatusCard extends StatelessWidget {
 
   Widget _buildListTile(BuildContext context, bool isDark) {
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 10),
       child: Padding(
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(8),
         child: Row(
           children: [
             // Thumbnail
             ClipRRect(
               borderRadius: BorderRadius.circular(10),
               child: SizedBox(
-                width: 70,
-                height: 70,
+                width: 65,
+                height: 65,
                 child: status.type == StatusType.quote
                     ? Container(
                         color: _getTypeColor(status.type),
@@ -379,17 +373,18 @@ class StatusCard extends StatelessWidget {
                       ),
               ),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 10),
 
             // Info
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                         decoration: BoxDecoration(
                           color: _getTypeColor(status.type).withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(6),
@@ -397,12 +392,12 @@ class StatusCard extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(_getTypeIcon(status.type), size: 12, color: _getTypeColor(status.type)),
-                            const SizedBox(width: 4),
+                            Icon(_getTypeIcon(status.type), size: 11, color: _getTypeColor(status.type)),
+                            const SizedBox(width: 3),
                             Text(
                               status.type.name.toUpperCase(),
                               style: TextStyle(
-                                fontSize: 9,
+                                fontSize: 8,
                                 fontWeight: FontWeight.bold,
                                 color: _getTypeColor(status.type),
                               ),
@@ -410,33 +405,33 @@ class StatusCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       Flexible(
                         child: Text(
                           status.category,
-                          style: const TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.w500),
+                          style: const TextStyle(fontSize: 10, color: Colors.grey, fontWeight: FontWeight.w500),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 3),
                   Text(
                     status.title,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Row(
                       children: [
                         _buildMetric(Icons.remove_red_eye_rounded, '${status.viewsCount}', Colors.blue),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 10),
                         _buildMetric(Icons.file_download_rounded, '${status.downloadsCount}', Colors.green),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 10),
                         _buildMetric(Icons.favorite_rounded, '${status.likesCount}', Colors.redAccent),
                       ],
                     ),
@@ -445,32 +440,46 @@ class StatusCard extends StatelessWidget {
               ),
             ),
 
-            // Actions
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  icon: Icon(
-                    status.isTrending ? Icons.whatshot_rounded : Icons.whatshot_outlined,
-                    color: status.isTrending ? Colors.orange : Colors.grey,
+            const SizedBox(width: 4),
+
+            // Responsive Action Icons (FittedBox to prevent horizontal overflow on narrow screens)
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    iconSize: 20,
+                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                    padding: EdgeInsets.zero,
+                    icon: Icon(
+                      status.isTrending ? Icons.whatshot_rounded : Icons.whatshot_outlined,
+                      color: status.isTrending ? Colors.orange : Colors.grey,
+                    ),
+                    tooltip: 'Toggle Trending',
+                    onPressed: onToggleTrending,
                   ),
-                  tooltip: 'Toggle Trending',
-                  onPressed: onToggleTrending,
-                ),
-                IconButton(
-                  icon: Icon(
-                    status.isFeatured ? Icons.star_rounded : Icons.star_outline_rounded,
-                    color: status.isFeatured ? Colors.amber : Colors.grey,
+                  IconButton(
+                    iconSize: 20,
+                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                    padding: EdgeInsets.zero,
+                    icon: Icon(
+                      status.isFeatured ? Icons.star_rounded : Icons.star_outline_rounded,
+                      color: status.isFeatured ? Colors.amber : Colors.grey,
+                    ),
+                    tooltip: 'Toggle Featured',
+                    onPressed: onToggleFeatured,
                   ),
-                  tooltip: 'Toggle Featured',
-                  onPressed: onToggleFeatured,
-                ),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
-                  tooltip: 'Delete',
-                  onPressed: onDelete,
-                ),
-              ],
+                  IconButton(
+                    iconSize: 20,
+                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                    padding: EdgeInsets.zero,
+                    icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
+                    tooltip: 'Delete',
+                    onPressed: onDelete,
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -482,11 +491,11 @@ class StatusCard extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 13, color: color),
-        const SizedBox(width: 3),
+        Icon(icon, size: 12, color: color),
+        const SizedBox(width: 2),
         Text(
           text,
-          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color),
+          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: color),
         ),
       ],
     );

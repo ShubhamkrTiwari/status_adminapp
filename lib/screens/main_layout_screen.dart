@@ -4,6 +4,7 @@ import '../controllers/admin_controller.dart';
 import '../theme/app_theme.dart';
 import 'dashboard_tab.dart';
 import 'status_management_tab.dart';
+import 'users_tab.dart';
 import 'categories_tab.dart';
 import 'moderation_tab.dart';
 import 'settings_tab.dart';
@@ -38,6 +39,7 @@ class MainLayoutScreen extends StatelessWidget {
     final List<Widget> tabs = [
       DashboardTab(controller: controller),
       StatusManagementTab(controller: controller),
+      UsersTab(controller: controller),
       CategoriesTab(controller: controller),
       ModerationTab(controller: controller),
       SettingsTab(controller: controller),
@@ -65,12 +67,12 @@ class MainLayoutScreen extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'STATUS HUB',
+                    'CRAFTUS ADMIN',
                     style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 0.5),
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
-                    'Admin Panel',
+                    'CraftUs / Caratone Tech',
                     style: TextStyle(fontSize: 10, color: Colors.grey, fontWeight: FontWeight.w500),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -97,7 +99,7 @@ class MainLayoutScreen extends StatelessWidget {
             children: [
               IconButton(
                 icon: const Icon(Icons.notifications_rounded),
-                onPressed: () => controller.setTabIndex(3),
+                onPressed: () => controller.setTabIndex(4),
                 tooltip: 'Moderation Queue',
               ),
               if (controller.pendingStatuses.isNotEmpty)
@@ -152,7 +154,7 @@ class MainLayoutScreen extends StatelessWidget {
           // NavigationRail for Desktop / Wide screens
           if (isWide)
             NavigationRail(
-              selectedIndex: controller.selectedTabIndex,
+              selectedIndex: controller.selectedTabIndex.clamp(0, tabs.length - 1),
               onDestinationSelected: (index) => controller.setTabIndex(index),
               labelType: NavigationRailLabelType.all,
               backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
@@ -169,6 +171,11 @@ class MainLayoutScreen extends StatelessWidget {
                   icon: Icon(Icons.video_collection_outlined),
                   selectedIcon: Icon(Icons.video_collection_rounded),
                   label: Text('Statuses'),
+                ),
+                const NavigationRailDestination(
+                  icon: Icon(Icons.people_outline_rounded),
+                  selectedIcon: Icon(Icons.people_rounded),
+                  label: Text('Users & Logins'),
                 ),
                 const NavigationRailDestination(
                   icon: Icon(Icons.category_outlined),
@@ -203,7 +210,7 @@ class MainLayoutScreen extends StatelessWidget {
           Expanded(
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 250),
-              child: tabs[controller.selectedTabIndex],
+              child: tabs[controller.selectedTabIndex.clamp(0, tabs.length - 1)],
             ),
           ),
         ],
@@ -213,7 +220,7 @@ class MainLayoutScreen extends StatelessWidget {
       bottomNavigationBar: isWide
           ? null
           : MotionBottomNavBar(
-              selectedIndex: controller.selectedTabIndex,
+              selectedIndex: controller.selectedTabIndex.clamp(0, tabs.length - 1),
               onTabSelected: (index) => controller.setTabIndex(index),
               items: [
                 const MotionNavItem(
@@ -225,6 +232,11 @@ class MainLayoutScreen extends StatelessWidget {
                   icon: Icons.video_collection_outlined,
                   activeIcon: Icons.video_collection_rounded,
                   label: 'Status',
+                ),
+                const MotionNavItem(
+                  icon: Icons.people_outline_rounded,
+                  activeIcon: Icons.people_rounded,
+                  label: 'Users',
                 ),
                 const MotionNavItem(
                   icon: Icons.category_outlined,

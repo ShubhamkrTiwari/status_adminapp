@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../models/status_models.dart';
 import '../../theme/app_theme.dart';
+import '../../services/api_service.dart';
 
 class UploadStatusDialog extends StatefulWidget {
   final List<StatusCategory> categories;
@@ -20,9 +22,9 @@ class _UploadStatusDialogState extends State<UploadStatusDialog> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _mediaUrlController = TextEditingController();
-  final _thumbUrlController = TextEditingController();
   final _quoteController = TextEditingController();
-  final _tagsController = TextEditingController();
+
+  final ImagePicker _picker = ImagePicker();
 
   StatusType _selectedType = StatusType.video;
   late String _selectedCategory;
@@ -34,6 +36,7 @@ class _UploadStatusDialogState extends State<UploadStatusDialog> {
 
   // File Upload Mode vs Direct URL Mode
   bool _isLocalFileMode = true;
+  List<int>? _pickedFileBytes;
   String? _selectedFileName;
   String? _selectedFileExtension;
   String? _selectedFileSize;
@@ -49,79 +52,69 @@ class _UploadStatusDialogState extends State<UploadStatusDialog> {
     'Tamil/Telugu',
   ];
 
-  final List<Map<String, String>> _sampleMediaPresets = [
-    {
-      'title': 'Sunset Romantic Vibes (MP4)',
-      'thumb': 'https://images.unsplash.com/photo-1518173946687-a4c8a383392e?q=80&w=400',
-      'media': 'https://sample-videos.com/video123/mp4/720/big_buck_bunny_720p_1mb.mp4',
-      'type': 'video',
-      'ext': 'MP4',
-      'size': '8.4 MB'
-    },
-    {
-      'title': 'Neon Drift Supercar (MOV)',
-      'thumb': 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=400',
-      'media': 'https://sample-videos.com/video123/mp4/720/big_buck_bunny_720p_1mb.mp4',
-      'type': 'video',
-      'ext': 'MOV',
-      'size': '14.2 MB'
-    },
-    {
-      'title': 'Monsoon Coffee Rain (WEBP Image)',
-      'thumb': 'https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?q=80&w=400',
-      'media': 'https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?q=80&w=800',
-      'type': 'image',
-      'ext': 'WEBP',
-      'size': '1.2 MB'
-    },
-    {
-      'title': 'Attitude Bike Rider (PNG HD)',
-      'thumb': 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?q=80&w=400',
-      'media': 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?q=80&w=800',
-      'type': 'image',
-      'ext': 'PNG',
-      'size': '2.6 MB'
-    },
-    {
-      'title': 'Funny Dancing GIF Animation',
-      'thumb': 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=400',
-      'media': 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=800',
-      'type': 'image',
-      'ext': 'GIF',
-      'size': '3.1 MB'
-    },
-  ];
-
   @override
   void initState() {
     super.initState();
     _selectedCategory = widget.categories.isNotEmpty ? widget.categories.first.name : 'General';
-    _applyPreset(_sampleMediaPresets.first);
   }
 
-  void _applyPreset(Map<String, String> preset) {
-    setState(() {
-      _titleController.text = preset['title']!;
-      _thumbUrlController.text = preset['thumb']!;
-      _mediaUrlController.text = preset['media']!;
-      _selectedFileName = preset['title']!;
-      _selectedFileExtension = preset['ext']!;
-      _selectedFileSize = preset['size']!;
-      if (preset['type'] == 'video') {
-        _selectedType = StatusType.video;
-      } else if (preset['type'] == 'image') {
-        _selectedType = StatusType.image;
+  // Real Gallery / Photos File Picker
+  Future<void> _pickMediaFromGallery() async {
+    try {
+      XFile? file;
+      if (_selectedType == StatusType.video) {
+        file = await _picker.pickVideo(source: ImageSource.gallery);
+      } else {
+        file = await _picker.pickImage(source: ImageSource.gallery);
       }
-    });
+
+      if (file != null) {
+        final bytes = await file.readAsBytes();
+        final name = file.name;
+        final sizeMb = (bytes.length / (1024 * 1024)).toStringAsFixed(2);
+        final ext = name.contains('.') ? name.split('.').last.toUpperCase() : 'MEDIA';
+
+        setState(() {
+          _pickedFileBytes = bytes;
+          _selectedFileName = name;
+          _selectedFileExtension = ext;
+          _selectedFileSize = '$sizeMb MB';
+          if (_titleController.text.trim().isEmpty) {
+            _titleController.text = name.split('.').first.replaceAll('_', ' ');
+          }
+        });
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Selected "$name" from Gallery ($sizeMb MB)')),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        final errorMsg = e.toString();
+        if (errorMsg.contains('MissingPluginException')) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              backgroundColor: Colors.orange,
+              content: Text('⚡ Naya plugin add hua hai! App ko ek baar Stop karke re-run/restart karein gallery enable karne ke liye.'),
+              duration: Duration(seconds: 4),
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Gallery Error: $e')),
+          );
+        }
+      }
+    }
   }
 
   @override
   void dispose() {
     _titleController.dispose();
     _mediaUrlController.dispose();
-    _thumbUrlController.dispose();
     _quoteController.dispose();
-    _tagsController.dispose();
     super.dispose();
   }
 
@@ -129,12 +122,70 @@ class _UploadStatusDialogState extends State<UploadStatusDialog> {
     if (_formKey.currentState!.validate()) {
       setState(() {
         _isUploading = true;
-        _uploadProgress = 0.1;
+        _uploadProgress = 0.2;
       });
 
-      // Simulating file upload progress 0% -> 100%
-      for (int i = 1; i <= 10; i++) {
-        await Future.delayed(const Duration(milliseconds: 120));
+      bool uploadSuccessful = true;
+      String? serverErrorMessage;
+
+      // If authenticated with Live API, send real upload request
+      if (ApiService.isAuthenticated) {
+        Map<String, dynamic> uploadResult;
+
+        if (_pickedFileBytes != null && _pickedFileBytes!.isNotEmpty) {
+          // 1. Genuine Multipart File Upload from Gallery
+          final fileName = _selectedFileName ??
+              (_selectedType == StatusType.video ? 'status_video.mp4' : 'status_image.png');
+
+          uploadResult = await ApiService.uploadAdminMedia(
+            bytes: _pickedFileBytes!,
+            fileName: fileName,
+            isVideo: _selectedType == StatusType.video,
+            title: _titleController.text.trim(),
+            quote: _quoteController.text.trim(),
+            category: _selectedCategory,
+            language: _selectedLanguage,
+          );
+        } else {
+          // 2. Direct JSON Upload with URL/Text
+          final mediaUrl = _mediaUrlController.text.trim();
+
+          uploadResult = await ApiService.createTemplate({
+            'title': _titleController.text.trim(),
+            'quote': _quoteController.text.trim(),
+            'category': _selectedCategory,
+            'language': _selectedLanguage,
+            'type': _selectedType.name,
+            'imageUrl': mediaUrl,
+            if (_selectedType == StatusType.video) 'videoUrl': mediaUrl,
+            'isTrending': _isTrending,
+            'isFeatured': _isFeatured,
+          });
+        }
+
+        if (uploadResult['success'] != true) {
+          uploadSuccessful = false;
+          serverErrorMessage = uploadResult['error'] ?? 'Server error during upload';
+        }
+      }
+
+      if (!uploadSuccessful) {
+        if (mounted) {
+          setState(() => _isUploading = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              backgroundColor: Colors.red,
+              content: Text('Server Upload Error: $serverErrorMessage'),
+              duration: const Duration(seconds: 5),
+            ),
+          );
+        }
+        return;
+      }
+
+      // Upload progress feedback animation 20% -> 100%
+      for (int i = 3; i <= 10; i++) {
+        await Future.delayed(const Duration(milliseconds: 40));
         if (mounted) {
           setState(() {
             _uploadProgress = i / 10;
@@ -147,8 +198,8 @@ class _UploadStatusDialogState extends State<UploadStatusDialog> {
         title: _titleController.text.trim(),
         category: _selectedCategory,
         type: _selectedType,
-        thumbnailUrl: _thumbUrlController.text.trim().isNotEmpty
-            ? _thumbUrlController.text.trim()
+        thumbnailUrl: _mediaUrlController.text.trim().isNotEmpty
+            ? _mediaUrlController.text.trim()
             : 'https://images.unsplash.com/photo-1518173946687-a4c8a383392e?q=80&w=400',
         mediaUrl: _mediaUrlController.text.trim(),
         textQuote: _quoteController.text.trim(),
@@ -162,7 +213,15 @@ class _UploadStatusDialogState extends State<UploadStatusDialog> {
       );
 
       widget.onAdd(newItem);
+
       if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            backgroundColor: Colors.green,
+            content: Text('⚡ Template published successfully to Live Server! User App feed me now visible hai.'),
+            duration: Duration(seconds: 3),
+          ),
+        );
         Navigator.of(context).pop();
       }
     }
@@ -365,8 +424,8 @@ class _UploadStatusDialogState extends State<UploadStatusDialog> {
                         children: [
                           Expanded(
                             child: ChoiceChip(
-                              avatar: const Icon(Icons.folder_zip_rounded, size: 16),
-                              label: const Text('Local File Picker'),
+                              avatar: const Icon(Icons.photo_library_rounded, size: 16),
+                              label: const Text('Open Device Gallery'),
                               selected: _isLocalFileMode,
                               onSelected: (val) => setState(() => _isLocalFileMode = true),
                             ),
@@ -375,7 +434,7 @@ class _UploadStatusDialogState extends State<UploadStatusDialog> {
                           Expanded(
                             child: ChoiceChip(
                               avatar: const Icon(Icons.link_rounded, size: 16),
-                              label: const Text('Direct CDN / Web URL'),
+                              label: const Text('Direct Web URL'),
                               selected: !_isLocalFileMode,
                               onSelected: (val) => setState(() => _isLocalFileMode = false),
                             ),
@@ -384,7 +443,7 @@ class _UploadStatusDialogState extends State<UploadStatusDialog> {
                       ),
                       const SizedBox(height: 14),
 
-                      // File Picker Container (Simulated Device Media Picker)
+                      // Device Gallery / Photos File Picker Container
                       if (_isLocalFileMode) ...[
                         Container(
                           padding: const EdgeInsets.all(14),
@@ -419,7 +478,7 @@ class _UploadStatusDialogState extends State<UploadStatusDialog> {
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          _selectedFileName ?? 'Select Media File from Device',
+                                          _selectedFileName ?? 'No Gallery File Selected Yet',
                                           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
@@ -428,7 +487,7 @@ class _UploadStatusDialogState extends State<UploadStatusDialog> {
                                         Text(
                                           _selectedFileSize != null
                                               ? 'Format: ${_selectedFileExtension ?? "N/A"} • Size: $_selectedFileSize'
-                                              : 'Supports HD Video & Ultra-Res Images',
+                                              : 'Tap button below to pick from Photos / Gallery',
                                           style: TextStyle(fontSize: 11, color: isDark ? Colors.grey[400] : Colors.grey[600]),
                                         ),
                                       ],
@@ -436,33 +495,24 @@ class _UploadStatusDialogState extends State<UploadStatusDialog> {
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 10),
-                              const Text('Quick Preset Demo Files:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.grey)),
-                              const SizedBox(height: 6),
-                              SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                child: Row(
-                                  children: _sampleMediaPresets.map((preset) {
-                                    final isSelected = _selectedFileName == preset['title'];
-                                    return Padding(
-                                      padding: const EdgeInsets.only(right: 8.0),
-                                      child: ActionChip(
-                                        avatar: Icon(
-                                          preset['type'] == 'video' ? Icons.play_circle_fill : Icons.image,
-                                          size: 14,
-                                          color: isSelected ? Colors.white : AppTheme.primaryColor,
-                                        ),
-                                        label: Text('${preset['ext']} (${preset['size']})'),
-                                        backgroundColor: isSelected ? AppTheme.primaryColor : null,
-                                        labelStyle: TextStyle(
-                                          color: isSelected ? Colors.white : null,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                        onPressed: () => _applyPreset(preset),
-                                      ),
-                                    );
-                                  }).toList(),
+                              const SizedBox(height: 14),
+
+                              // Open Gallery Button
+                              SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton.icon(
+                                  onPressed: _pickMediaFromGallery,
+                                  icon: const Icon(Icons.photo_library_rounded, size: 20),
+                                  label: Text(
+                                    _selectedFileName != null ? 'Change Gallery File' : 'Open Device Gallery / Photos',
+                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppTheme.primaryColor,
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  ),
                                 ),
                               ),
                             ],
@@ -494,7 +544,7 @@ class _UploadStatusDialogState extends State<UploadStatusDialog> {
                       decoration: const InputDecoration(
                         labelText: 'Status Title',
                         prefixIcon: Icon(Icons.title_rounded),
-                        hintText: 'e.g. Romantic Sunset Rain Video 2025',
+                        hintText: 'Enter status title here...',
                       ),
                       validator: (val) {
                         if (val == null || val.trim().isEmpty) return 'Please enter title';
@@ -538,28 +588,6 @@ class _UploadStatusDialogState extends State<UploadStatusDialog> {
                       ),
                       const SizedBox(height: 14),
                     ],
-
-                    // Thumbnail Cover Image URL
-                    TextFormField(
-                      controller: _thumbUrlController,
-                      decoration: const InputDecoration(
-                        labelText: 'Thumbnail Cover URL',
-                        prefixIcon: Icon(Icons.image_search_rounded),
-                        hintText: 'https://images.unsplash.com/...',
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-
-                    // Hashtags Input
-                    TextFormField(
-                      controller: _tagsController,
-                      decoration: const InputDecoration(
-                        labelText: 'Search Tags / Hashtags',
-                        prefixIcon: Icon(Icons.tag_rounded),
-                        hintText: '#romantic #whatsappstatus #reels #attitude',
-                      ),
-                    ),
-                    const SizedBox(height: 14),
 
                     // Feature Switches
                     Row(
@@ -622,7 +650,7 @@ class _UploadStatusDialogState extends State<UploadStatusDialog> {
                     // Submit Button
                     SizedBox(
                       width: double.infinity,
-                      height: 48,
+                      height: 50,
                       child: ElevatedButton(
                         onPressed: _isUploading ? null : _submit,
                         style: ElevatedButton.styleFrom(
@@ -630,16 +658,19 @@ class _UploadStatusDialogState extends State<UploadStatusDialog> {
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(Icons.cloud_upload_rounded),
-                            const SizedBox(width: 8),
-                            Text(
-                              _isUploading ? 'Uploading Media...' : 'Publish Status Now',
-                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                            ),
-                          ],
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(Icons.cloud_upload_rounded),
+                              const SizedBox(width: 8),
+                              Text(
+                                _isUploading ? 'Uploading Media...' : 'Publish Status Now',
+                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
