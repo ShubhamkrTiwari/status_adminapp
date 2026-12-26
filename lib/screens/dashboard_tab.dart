@@ -66,9 +66,16 @@ class DashboardTab extends StatelessWidget {
     final quoteCount = controller.statuses.where((s) => s.type == StatusType.quote).length;
     final totalCount = controller.statuses.isNotEmpty ? controller.statuses.length : 1;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: Column(
+    return RefreshIndicator(
+      color: AppTheme.primaryColor,
+      backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
+      onRefresh: () async {
+        await controller.fetchLiveStats();
+      },
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Banner / Welcome
@@ -454,8 +461,9 @@ class DashboardTab extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildQuickActionMenuTile(
     BuildContext context, {

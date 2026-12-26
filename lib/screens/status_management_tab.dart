@@ -203,7 +203,13 @@ class _StatusManagementTabState extends State<StatusManagementTab> {
 
         // Main Status Content Body
         Expanded(
-          child: Stack(
+          child: RefreshIndicator(
+            color: AppTheme.primaryColor,
+            backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
+            onRefresh: () async {
+              await controller.fetchLiveTemplates();
+            },
+            child: Stack(
             children: [
               filteredList.isEmpty
                   ? Center(
@@ -304,7 +310,8 @@ class _StatusManagementTabState extends State<StatusManagementTab> {
             ],
           ),
         ),
-      ],
-    );
-  }
+      ),
+    ],
+  );
+}
 }

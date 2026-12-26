@@ -357,9 +357,18 @@ class _SettingsTabState extends State<SettingsTab> {
     final isDark = theme.brightness == Brightness.dark;
     final isAppFreeMode = !_monthlySubActive && !_weeklySubActive;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: Column(
+    return RefreshIndicator(
+      color: AppTheme.primaryColor,
+      backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
+      onRefresh: () async {
+        await _fetchSubscriptionState();
+        await _fetchSubscribers();
+        await _fetchAppUpdateConfig();
+      },
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Header
@@ -1100,8 +1109,9 @@ class _SettingsTabState extends State<SettingsTab> {
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildRevenueMetricTile(String title, String value, IconData icon, Color color, bool isDark) {
     return Container(

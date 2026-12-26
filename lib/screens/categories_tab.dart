@@ -26,10 +26,18 @@ class CategoriesTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final categories = controller.categories;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: Column(
+    return RefreshIndicator(
+      color: AppTheme.primaryColor,
+      backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
+      onRefresh: () async {
+        await controller.fetchLiveTemplates();
+      },
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Header Row with Wrap to prevent overflow on small viewports
@@ -119,6 +127,7 @@ class CategoriesTab extends StatelessWidget {
           ),
         ],
       ),
-    );
+    ),
+  );
   }
 }

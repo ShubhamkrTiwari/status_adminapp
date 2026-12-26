@@ -89,28 +89,40 @@ class _ModerationTabState extends State<ModerationTab> with SingleTickerProvider
             controller: _tabController,
             children: [
               // Pending Uploads Tab
-              pendingList.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.check_circle_outline_rounded, size: 64, color: Color(0xFF10B981)),
-                          const SizedBox(height: 14),
-                          const Text(
-                            'All Caught Up!',
-                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              RefreshIndicator(
+                color: AppTheme.primaryColor,
+                onRefresh: () async {
+                  await controller.fetchLiveTemplates();
+                },
+                child: pendingList.isEmpty
+                    ? SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.5,
+                          child: Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.check_circle_outline_rounded, size: 64, color: Color(0xFF10B981)),
+                                const SizedBox(height: 14),
+                                const Text(
+                                  'All Caught Up!',
+                                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'There are no user-uploaded statuses pending review.',
+                                  style: TextStyle(color: Colors.grey[500], fontSize: 13),
+                                ),
+                              ],
+                            ),
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'There are no user-uploaded statuses pending review.',
-                            style: TextStyle(color: Colors.grey[500], fontSize: 13),
-                          ),
-                        ],
-                      ),
-                    )
-                  : ListView.builder(
-                      padding: const EdgeInsets.all(20),
-                      itemCount: pendingList.length,
+                        ),
+                      )
+                    : ListView.builder(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.all(20),
+                        itemCount: pendingList.length,
                       itemBuilder: (context, i) {
                         final item = pendingList[i];
                         return Card(
@@ -258,30 +270,43 @@ class _ModerationTabState extends State<ModerationTab> with SingleTickerProvider
                         );
                       },
                     ),
+              ),
 
               // User Reports Tab
-              reportsList.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.verified_user_rounded, size: 64, color: Color(0xFF3B82F6)),
-                          const SizedBox(height: 14),
-                          const Text(
-                            'No Flagged Content',
-                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              RefreshIndicator(
+                color: AppTheme.primaryColor,
+                onRefresh: () async {
+                  await controller.fetchLiveTemplates();
+                },
+                child: reportsList.isEmpty
+                    ? SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.5,
+                          child: Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.verified_user_rounded, size: 64, color: Color(0xFF3B82F6)),
+                                const SizedBox(height: 14),
+                                const Text(
+                                  'No Flagged Content',
+                                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'No user complaints or reports are pending.',
+                                  style: TextStyle(color: Colors.grey[500], fontSize: 13),
+                                ),
+                              ],
+                            ),
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'No user complaints or reports are pending.',
-                            style: TextStyle(color: Colors.grey[500], fontSize: 13),
-                          ),
-                        ],
-                      ),
-                    )
-                  : ListView.builder(
-                      padding: const EdgeInsets.all(20),
-                      itemCount: reportsList.length,
+                        ),
+                      )
+                    : ListView.builder(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.all(20),
+                        itemCount: reportsList.length,
                       itemBuilder: (context, i) {
                         final report = reportsList[i];
                         return Card(
@@ -402,6 +427,7 @@ class _ModerationTabState extends State<ModerationTab> with SingleTickerProvider
                         );
                       },
                     ),
+              ),
             ],
           ),
         ),
