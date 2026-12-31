@@ -303,17 +303,26 @@ class AdminController extends ChangeNotifier {
     }
   }
 
-  void deleteStatus(String id) {
-    final item = _statuses.firstWhere((s) => s.id == id, orElse: () => _statuses.first);
-    _statuses.removeWhere((s) => s.id == id);
+  Future<bool> deleteStatus(String id) async {
+    final itemIndex = _statuses.indexWhere((s) => s.id == id);
+    if (itemIndex != -1) {
+      final item = _statuses[itemIndex];
+      _statuses.removeAt(itemIndex);
+      final catIndex = _categories.indexWhere((c) => c.name == item.category);
+      if (catIndex != -1 && _categories[catIndex].itemCount > 0) {
+        _categories[catIndex].itemCount--;
+      }
+      notifyListeners();
+    }
+
     if (ApiService.isAuthenticated) {
-      ApiService.deleteTemplate(id);
+      final res = await ApiService.deleteTemplate(id);
+      await fetchLiveTemplates();
+      await fetchLiveStats();
+      return res['success'] == true;
     }
-    final catIndex = _categories.indexWhere((c) => c.name == item.category);
-    if (catIndex != -1 && _categories[catIndex].itemCount > 0) {
-      _categories[catIndex].itemCount--;
-    }
-    notifyListeners();
+
+    return true;
   }
 
   void toggleTrending(String id) {

@@ -230,7 +230,7 @@ class StatusCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        status.title,
+                        status.title.isNotEmpty ? status.title : 'Untitled Status',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -418,7 +418,7 @@ class StatusCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    status.title,
+                    status.title.isNotEmpty ? status.title : 'Untitled Status',
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

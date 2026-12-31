@@ -59,16 +59,21 @@ class _SendNotificationDialogState extends State<SendNotificationDialog> {
 
           if (res['success'] == true && res['data'] != null) {
             final data = res['data'];
-            final sentCount = data['sentCount'] ?? 0;
-            final failureCount = data['failureCount'] ?? 0;
-            final totalTokens = data['totalTokens'] ?? 0;
-            final msg = data['message'] ?? 'Notification sent';
+            final int sentCount = data['sentCount'] ?? 0;
+            final int totalTokens = data['totalTokens'] ?? 0;
+            final String rawMsg = data['message'] ?? 'Notification processed';
+
+            final String finalMsg = (totalTokens == 0)
+                ? '⚡ Notification saved! (Server par abhi 0 active FCM user devices registered hain. User App launch hone par FCM token automatically register ho jaayega.)'
+                : '⚡ $rawMsg! ($sentCount/$totalTokens FCM devices notified)';
 
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                backgroundColor: Colors.green,
-                content: Text('⚡ $msg! (Sent: $sentCount / Total: $totalTokens, Failures: $failureCount)'),
-                duration: const Duration(seconds: 4),
+                backgroundColor: totalTokens > 0 ? Colors.green : Colors.orange,
+                behavior: SnackBarBehavior.floating,
+                margin: const EdgeInsets.only(bottom: 84, left: 16, right: 16),
+                content: Text(finalMsg),
+                duration: const Duration(seconds: 5),
               ),
             );
             if (widget.onSend != null) {
@@ -79,6 +84,8 @@ class _SendNotificationDialogState extends State<SendNotificationDialog> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 backgroundColor: Colors.red,
+                behavior: SnackBarBehavior.floating,
+                margin: const EdgeInsets.only(bottom: 84, left: 16, right: 16),
                 content: Text('Push Error: ${res['error']}'),
                 duration: const Duration(seconds: 5),
               ),

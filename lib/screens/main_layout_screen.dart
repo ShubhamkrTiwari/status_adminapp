@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import 'dashboard_tab.dart';
 import 'status_management_tab.dart';
 import 'users_tab.dart';
+import 'competitions_tab.dart';
 import 'categories_tab.dart';
 import 'moderation_tab.dart';
 import 'settings_tab.dart';
@@ -40,6 +41,7 @@ class MainLayoutScreen extends StatelessWidget {
       DashboardTab(controller: controller),
       StatusManagementTab(controller: controller),
       UsersTab(controller: controller),
+      CompetitionsTab(controller: controller),
       CategoriesTab(controller: controller),
       ModerationTab(controller: controller),
       SettingsTab(controller: controller),
@@ -99,7 +101,7 @@ class MainLayoutScreen extends StatelessWidget {
             children: [
               IconButton(
                 icon: const Icon(Icons.notifications_rounded),
-                onPressed: () => controller.setTabIndex(4),
+                onPressed: () => controller.setTabIndex(5),
                 tooltip: 'Moderation Queue',
               ),
               if (controller.pendingStatuses.isNotEmpty)
@@ -178,6 +180,11 @@ class MainLayoutScreen extends StatelessWidget {
                   label: Text('Users & Logins'),
                 ),
                 const NavigationRailDestination(
+                  icon: Icon(Icons.leaderboard_outlined),
+                  selectedIcon: Icon(Icons.leaderboard_rounded),
+                  label: Text('Contests'),
+                ),
+                const NavigationRailDestination(
                   icon: Icon(Icons.category_outlined),
                   selectedIcon: Icon(Icons.category_rounded),
                   label: Text('Categories'),
@@ -237,6 +244,11 @@ class MainLayoutScreen extends StatelessWidget {
                   icon: Icons.people_outline_rounded,
                   activeIcon: Icons.people_rounded,
                   label: 'Users',
+                ),
+                const MotionNavItem(
+                  icon: Icons.leaderboard_outlined,
+                  activeIcon: Icons.leaderboard_rounded,
+                  label: 'Rank',
                 ),
                 const MotionNavItem(
                   icon: Icons.category_outlined,

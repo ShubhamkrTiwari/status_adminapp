@@ -32,6 +32,51 @@ class _StatusManagementTabState extends State<StatusManagementTab> {
     );
   }
 
+  void _confirmDeleteStatus(BuildContext context, String id, String title) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Row(
+          children: [
+            Icon(Icons.warning_amber_rounded, color: Colors.red, size: 24),
+            SizedBox(width: 8),
+            Text('Delete Status Upload?', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+          ],
+        ),
+        content: Text('Are you sure you want to permanently delete "$title"? This will remove the media file from the live server.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton.icon(
+            onPressed: () async {
+              final nav = Navigator.of(ctx);
+              final messenger = ScaffoldMessenger.of(context);
+              nav.pop();
+              final success = await widget.controller.deleteStatus(id);
+              if (success) {
+                messenger.showSnackBar(
+                  const SnackBar(
+                    backgroundColor: Colors.red,
+                    content: Text('⚡ Status upload and media file deleted from live server!'),
+                  ),
+                );
+              }
+            },
+            icon: const Icon(Icons.delete_forever_rounded, size: 18),
+            label: const Text('Delete Permanently'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = widget.controller;
@@ -274,7 +319,7 @@ class _StatusManagementTabState extends State<StatusManagementTab> {
                                     return StatusCard(
                                       status: status,
                                       isGridView: true,
-                                      onDelete: () => controller.deleteStatus(status.id),
+                                      onDelete: () => _confirmDeleteStatus(context, status.id, status.title),
                                       onToggleTrending: () => controller.toggleTrending(status.id),
                                       onToggleFeatured: () => controller.toggleFeatured(status.id),
                                     );
@@ -289,7 +334,7 @@ class _StatusManagementTabState extends State<StatusManagementTab> {
                                 return StatusCard(
                                   status: status,
                                   isGridView: false,
-                                  onDelete: () => controller.deleteStatus(status.id),
+                                  onDelete: () => _confirmDeleteStatus(context, status.id, status.title),
                                   onToggleTrending: () => controller.toggleTrending(status.id),
                                   onToggleFeatured: () => controller.toggleFeatured(status.id),
                                 );

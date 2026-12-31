@@ -79,9 +79,6 @@ class _UploadStatusDialogState extends State<UploadStatusDialog> {
           _selectedFileName = name;
           _selectedFileExtension = ext;
           _selectedFileSize = '$sizeMb MB';
-          if (_titleController.text.trim().isEmpty) {
-            _titleController.text = name.split('.').first.replaceAll('_', ' ');
-          }
         });
 
         if (mounted) {
@@ -128,6 +125,9 @@ class _UploadStatusDialogState extends State<UploadStatusDialog> {
       bool uploadSuccessful = true;
       String? serverErrorMessage;
 
+      // If title is cleared/blank, send empty string "" so user app displays NO title text
+      final finalTitle = _titleController.text.trim();
+
       // If authenticated with Live API, send real upload request
       if (ApiService.isAuthenticated) {
         Map<String, dynamic> uploadResult;
@@ -141,7 +141,7 @@ class _UploadStatusDialogState extends State<UploadStatusDialog> {
             bytes: _pickedFileBytes!,
             fileName: fileName,
             isVideo: _selectedType == StatusType.video,
-            title: _titleController.text.trim(),
+            title: finalTitle,
             quote: _quoteController.text.trim(),
             category: _selectedCategory,
             language: _selectedLanguage,
@@ -151,7 +151,7 @@ class _UploadStatusDialogState extends State<UploadStatusDialog> {
           final mediaUrl = _mediaUrlController.text.trim();
 
           uploadResult = await ApiService.createTemplate({
-            'title': _titleController.text.trim(),
+            'title': finalTitle,
             'quote': _quoteController.text.trim(),
             'category': _selectedCategory,
             'language': _selectedLanguage,
@@ -195,7 +195,7 @@ class _UploadStatusDialogState extends State<UploadStatusDialog> {
 
       final newItem = StatusItem(
         id: 'st_${DateTime.now().millisecondsSinceEpoch}',
-        title: _titleController.text.trim(),
+        title: finalTitle,
         category: _selectedCategory,
         type: _selectedType,
         thumbnailUrl: _mediaUrlController.text.trim().isNotEmpty
@@ -538,16 +538,16 @@ class _UploadStatusDialogState extends State<UploadStatusDialog> {
                       ],
                     ],
 
-                    // Title Input
+                    // Title Input (Optional)
                     TextFormField(
                       controller: _titleController,
                       decoration: const InputDecoration(
-                        labelText: 'Status Title',
+                        labelText: 'Status Title (Optional)',
                         prefixIcon: Icon(Icons.title_rounded),
-                        hintText: 'Enter status title here...',
+                        hintText: 'Enter status title (Optional)...',
                       ),
                       validator: (val) {
-                        if (val == null || val.trim().isEmpty) return 'Please enter title';
+                        // Title is optional for admin uploads
                         return null;
                       },
                     ),
